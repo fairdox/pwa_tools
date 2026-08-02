@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Estimate tempo from microphone sound peaks.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Microphone BPM Detector</title>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <p class="eyebrow">MICROPHONE TEMPO ANALYZER</p>
+        <h1>BPM Detector</h1>
+      </div>
+      <button id="installButton" class="secondary hidden" type="button">Install</button>
+    </header>
+
+    <section class="readouts" aria-live="polite">
+      <article class="readout primary">
+        <span id="averageLabel">Average BPM</span>
+        <strong id="averageBpm">—</strong>
+      </article>
+      <article class="readout">
+        <span id="instantLabel">Instant BPM</span>
+        <strong id="instantBpm">—</strong>
+      </article>
+      <article class="readout">
+        <span>Confidence</span>
+        <strong id="confidence">0%</strong>
+      </article>
+      <article class="readout fast-only hidden">
+        <span>Average interval</span>
+        <strong id="averageInterval">—</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <canvas id="scope" aria-label="Microphone level and detected peaks"></canvas>
+      <div class="status-line">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Stopped</span>
+        <span class="spacer"></span>
+        <span>Peaks: <b id="peakCount">0</b></span>
+      </div>
+    </section>
+
+    <section class="controls panel">
+      <div class="button-row">
+        <button id="startButton" class="primary-button" type="button">Start microphone</button>
+        <button id="resetButton" class="secondary" type="button">Reset average</button>
+      </div>
+
+      <div class="mode-box">
+        <label class="checkbox-label">
+          <input id="fastPickingMode" type="checkbox">
+          <span><b>Fast guitar picking mode</b> — 65–500 Hz, optimized for sixteenth notes</span>
+        </label>
+        <p id="modeHint" class="mode-hint">General-purpose amplitude peak detection.</p>
+      </div>
+
+      <div class="file-test">
+        <label class="file-label" for="audioFile">
+          <span>Test a local audio recording</span>
+          <input id="audioFile" type="file" accept="audio/*">
+        </label>
+        <div id="fileControls" class="file-controls hidden">
+          <div id="fileName" class="file-name"></div>
+          <audio id="audioPlayer" controls preload="metadata"></audio>
+          <button id="analyzeFileButton" class="secondary" type="button">Play and analyze recording</button>
+        </div>
+      </div>
+
+      <label>
+        <span>Sensitivity <output id="sensitivityValue">55%</output></span>
+        <input id="sensitivity" type="range" min="0" max="100" value="55">
+      </label>
+
+      <label id="spacingControl" class="hidden">
+        <span>Minimum note spacing <output id="spacingValue">75 ms</output></span>
+        <input id="minimumSpacing" type="range" min="50" max="160" value="75">
+      </label>
+
+      <div class="two-column">
+        <label>
+          <span>Minimum BPM</span>
+          <input id="minBpm" type="number" min="20" max="240" value="40">
+        </label>
+        <label>
+          <span>Maximum BPM</span>
+          <input id="maxBpm" type="number" min="30" max="300" value="220">
+        </label>
+      </div>
+
+      <label>
+        <span>Average over <output id="windowValue">8 events</output></span>
+        <input id="averageWindow" type="range" min="3" max="24" value="8">
+      </label>
+
+      <label class="checkbox-label">
+        <input id="adaptiveThreshold" type="checkbox" checked>
+        <span>Adapt threshold to background noise</span>
+      </label>
+    </section>
+
+    <section class="panel notes">
+      <h2>How to use it</h2>
+      <p>For your exercise, enable <b>Fast guitar picking mode</b>. It is tuned for notes from open low E (82.4 Hz) through D-string fifth fret (196 Hz), while retaining attack harmonics up to 500 Hz.</p>
+      <p>At 126 BPM, sixteenth notes produce 504 notes/minute, 8.4 notes/second, and an expected interval of about 119 ms. The fast mode displays detected notes/minute and the equivalent sixteenth-note BPM.</p>
+      <p class="warning">Microphone access requires HTTPS or localhost. This detector estimates attack tempo; sustained music, speech, echoes, and subdivisions can produce half-time or double-time readings.</p>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
